@@ -776,6 +776,13 @@ nav.links a{white-space:nowrap;}
 
 /* ===================== NEW ARRIVALS STRIPS ===================== */
 .shop-sec .section-head{margin-bottom:18px}
+.shop-row{position:relative}
+.shop-arrow{position:absolute;top:84px;z-index:3;width:42px;height:42px;border-radius:50%;border:1px solid var(--line-dark);background:#fff;color:var(--ink);box-shadow:0 8px 20px -6px rgba(23,26,33,.45);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:transform .12s ease,background .12s ease}
+.shop-arrow span{font:700 30px/1 Inter,sans-serif;margin-top:-3px}
+.shop-arrow:hover{background:var(--amber)}
+.shop-arrow:active{transform:scale(.92)}
+.shop-arrow:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.shop-arrow.prev{left:10px}.shop-arrow.next{right:10px}
 .shop-strip{overflow-x:auto;overflow-y:hidden;white-space:nowrap;margin:0 0 14px;padding:4px 0 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .shop-strip::-webkit-scrollbar{display:none}
 .shop-track{display:inline-flex;gap:14px;padding:0 14px}
@@ -812,6 +819,8 @@ nav.links a{white-space:nowrap;}
 .shop-modal-fine{font-size:11.5px;color:var(--text-mute);margin:2px 0 0}
 .shop-modal-x{position:absolute;right:10px;top:8px;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:rgba(23,26,33,.82);color:#fff;font-size:24px;line-height:1;cursor:pointer}
 @media (max-width:720px){
+  .shop-arrow{top:66px;width:38px;height:38px}
+  .shop-arrow.prev{left:6px}.shop-arrow.next{right:6px}
   .shop-card{width:176px}
   .shop-card .sp{font-size:16px}
   .shop-modal{align-items:flex-end;padding:0}
@@ -1304,8 +1313,16 @@ footer{background:var(--ink); color:var(--text-soft); padding-top:64px;}
       <p>Everything here is <b>brand new in packet</b>, except items marked fairly used. Tap any item for details and chat to order. Pay on delivery within Abuja on most items.</p>
     </div>
   </div>
-  <div class="shop-strip" id="shopStripA" aria-label="Gadgets and electronics"><div class="shop-track"></div></div>
-  <div class="shop-strip" id="shopStripB" aria-label="Power, home and security"><div class="shop-track"></div></div>
+  <div class="shop-row">
+    <button type="button" class="shop-arrow prev" data-strip="shopStripA" aria-label="Previous items"><span aria-hidden="true">&#8249;</span></button>
+    <div class="shop-strip" id="shopStripA" aria-label="Gadgets and electronics"><div class="shop-track"></div></div>
+    <button type="button" class="shop-arrow next" data-strip="shopStripA" aria-label="Next items"><span aria-hidden="true">&#8250;</span></button>
+  </div>
+  <div class="shop-row">
+    <button type="button" class="shop-arrow prev" data-strip="shopStripB" aria-label="Previous items"><span aria-hidden="true">&#8249;</span></button>
+    <div class="shop-strip" id="shopStripB" aria-label="Power, home and security"><div class="shop-track"></div></div>
+    <button type="button" class="shop-arrow next" data-strip="shopStripB" aria-label="Next items"><span aria-hidden="true">&#8250;</span></button>
+  </div>
   <div class="wrap"><p class="shop-note">Prices and availability are as posted on our JustBuys WhatsApp channel and can change, so chat to confirm. <a href="https://justbuys.deals" target="_blank" rel="noopener">See more on justbuys.deals →</a></p></div>
 </section>
 
@@ -2120,6 +2137,22 @@ footer{background:var(--ink); color:var(--text-soft); padding-top:64px;}
     });
   });
 
+  /* arrows: scroll two cards at a time, looping seamlessly */
+  var hold = {};
+  document.querySelectorAll('.shop-arrow').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var id = btn.getAttribute('data-strip'), strip = document.getElementById(id);
+      var dir = btn.classList.contains('prev') ? -1 : 1;
+      var card = strip.querySelector('.shop-card');
+      var step = (card ? card.offsetWidth + 14 : 230) * 2;
+      var half = strip.firstElementChild.scrollWidth / 2;
+      if (hold[id]) { hold[id](); }
+      if (dir === 1 && strip.scrollLeft >= half - step) { strip.scrollLeft -= half; }
+      if (dir === -1 && strip.scrollLeft <= step) { strip.scrollLeft += half; }
+      strip.scrollBy({ left: dir * step, behavior: 'smooth' });
+    });
+  });
+
   /* gentle auto-scroll: strip A drifts left, strip B drifts right; pauses while touched/hovered/focused */
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) { return; }
@@ -2131,6 +2164,7 @@ footer{background:var(--ink); color:var(--text-soft); padding-top:64px;}
   function pause(st) { st.paused = true; clearTimeout(st.resume); }
   function later(st) { clearTimeout(st.resume); st.resume = setTimeout(function () { st.pos = st.el.scrollLeft; st.paused = false; }, 2500); }
   state.forEach(function (st) {
+    hold[st.el.id] = function () { pause(st); later(st); };
     ['pointerenter', 'touchstart', 'focusin', 'wheel'].forEach(function (ev) { st.el.addEventListener(ev, function () { pause(st); }, { passive: true }); });
     ['pointerleave', 'touchend', 'focusout'].forEach(function (ev) { st.el.addEventListener(ev, function () { later(st); }, { passive: true }); });
     st.el.addEventListener('scroll', function () { if (st.paused) { st.pos = st.el.scrollLeft; } }, { passive: true });
