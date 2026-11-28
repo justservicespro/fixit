@@ -2,6 +2,7 @@ const { fetchSubscribers, logCampaignSend } = require('../lib/subscribers');
 const { sendBulkEmail } = require('../lib/mailer');
 const { CAMPAIGNS, getCurrentCampaign } = require('../lib/campaigns');
 const { isAdminAuthorized } = require('../lib/adminAuth');
+const { composeCampaign } = require('../lib/digest');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
@@ -50,8 +51,9 @@ module.exports = async (req, res) => {
     if (!campaign) {
       return res.status(400).json({ ok: false, error: 'Unknown campaignId.' });
     }
-    subject = campaign.subject;
-    html = campaign.html;
+    const composed = await composeCampaign(campaign); // adds "What's new" + latest guides
+    subject = composed.subject;
+    html = composed.html;
     campaignId = campaign.id;
   }
 

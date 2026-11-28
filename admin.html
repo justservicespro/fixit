@@ -779,8 +779,8 @@ footer{background:var(--ink); color:var(--text-soft); padding-top:64px;}
             <div class="stat-box"><div class="stat-num" id="statBookings">—</div><div class="stat-lbl">New Bookings</div></div>
             <div class="stat-box"><div class="stat-num" id="statTechs">—</div><div class="stat-lbl">New Applications</div></div>
             <div class="stat-box"><div class="stat-num" id="statRequests">—</div><div class="stat-lbl">Contact Requests</div></div>
-            <div class="stat-box"><div class="stat-num" id="statSubsNew">—</div><div class="stat-lbl">New Subscribers</div></div>
-            <div class="stat-box"><div class="stat-num" id="statSubsTotal">—</div><div class="stat-lbl">Active Subscribers</div></div>
+            <div class="stat-box"><div class="stat-num" id="statSubsNew">—</div><div class="stat-lbl">New Clients</div></div>
+            <div class="stat-box"><div class="stat-num" id="statSubsTotal">—</div><div class="stat-lbl">Active Clients</div></div>
             <div class="stat-box"><div class="stat-num" id="statEmails">—</div><div class="stat-lbl">Emails Sent</div></div>
           </div>
         </div>
@@ -803,7 +803,7 @@ footer{background:var(--ink); color:var(--text-soft); padding-top:64px;}
 
         <div class="admin-card">
           <h3>The bi-weekly report email</h3>
-          <p class="desc">This exact snapshot — bookings, applications, requests, subscriber growth and how the rotating campaign performed — is emailed automatically to <b>BUSINESS_EMAIL</b> every 14 days, right after that cycle's subscriber campaign goes out. Same schedule, one email, nothing to check manually.</p>
+          <p class="desc">This exact snapshot — bookings, applications, requests, client growth and how the rotating campaign performed — is emailed automatically to <b>BUSINESS_EMAIL</b> every 14 days, right after that cycle's subscriber campaign goes out. Same schedule, one email, nothing to check manually.</p>
         </div>
       </div>
     </section>
@@ -829,43 +829,54 @@ footer{background:var(--ink); color:var(--text-soft); padding-top:64px;}
 
       <div id="bulkConfigured" style="display:none;">
         <div class="admin-card">
-          <h3 style="font-size:16px;">Subscriber list</h3>
+          <h3 style="font-size:16px;">Client email list</h3>
           <div style="font-family:'Archivo Black'; font-size:34px; color:var(--teal); margin:6px 0;" id="subCount">—</div>
-          <p class="desc" style="margin:0;">Every email address that reaches us through any form — booking, technician application, or contact request — is added here automatically. No manual work needed.</p>
+          <p class="desc" style="margin:0 0 12px;">Active clients who receive our bi-weekly email. Every email address that reaches us through any form is added here automatically. Anyone who unsubscribes is never emailed again.</p>
+          <button class="btn btn-teal" id="clientListToggle">View client list</button>
+          <div id="clientListBox" style="display:none; margin-top:14px;">
+            <input type="text" id="clientListSearch" placeholder="Search clients by email or name" style="width:100%; margin-bottom:10px;">
+            <div id="clientListRows" style="max-height:320px; overflow:auto; font-size:13px; border:1px solid var(--line-dark); border-radius:6px; padding:8px 12px;"></div>
+          </div>
         </div>
 
         <div class="admin-card">
-          <h3 style="font-size:16px;">Bulk-add subscribers</h3>
-          <p class="desc">Paste a list of email addresses, and (optionally) matching names — same order, both comma-separated. Names are optional; leave blank if you don't have them.</p>
+          <h3 style="font-size:16px;">Bulk-add clients</h3>
+          <p class="desc">Paste email addresses separated by commas, spaces or new lines. To add a name, put it on the same line: <code>email, Name</code>. You can also upload a .csv or .txt file. Duplicates and invalid addresses are skipped, and anyone who unsubscribed earlier is never re-added.</p>
           <div class="field" style="margin:10px 0;">
-            <label for="manualSubEmails">Email addresses (comma-separated)</label>
-            <textarea id="manualSubEmails" rows="3" placeholder="amaka@example.com, chinedu@example.com, bola@example.com"></textarea>
+            <label for="clientBulkText">Email addresses</label>
+            <textarea id="clientBulkText" rows="6" placeholder="amaka@example.com&#10;chinedu@example.com, Chinedu&#10;bola@example.com"></textarea>
           </div>
-          <div class="field" style="margin:10px 0 14px;">
-            <label for="manualSubNames">Names (comma-separated, optional, same order)</label>
-            <textarea id="manualSubNames" rows="2" placeholder="Amaka, Chinedu, Bola"></textarea>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+            <button class="btn btn-teal" id="clientLoadStarter" type="button">Load starter client list (<span id="starterCount">0</span>)</button>
+            <label class="btn btn-teal" style="cursor:pointer; margin:0;">Upload .csv / .txt<input type="file" id="clientFile" accept=".csv,.txt,text/csv,text/plain" style="display:none;"></label>
           </div>
-          <button class="btn btn-teal" id="manualSubAdd">+ Add Subscriber(s)</button>
-          <span id="manualSubStatus" style="margin-left:10px; font-size:13px; color:var(--text-mute);"></span>
+          <div id="clientBulkPreview" class="admin-note" style="margin:0 0 14px;">Nothing to add yet.</div>
+          <button class="btn btn-teal" id="clientBulkAdd" type="button" disabled>+ Add clients</button>
+          <span id="clientBulkStatus" style="margin-left:10px; font-size:13px; color:var(--text-mute);"></span>
+          <div id="clientBulkResult" style="margin-top:12px; font-size:13px; line-height:1.6;"></div>
         </div>
 
         <div class="admin-card">
           <h3>The bi-weekly campaign</h3>
-          <p class="desc">Eight messages rotate automatically — one every 14 days, on repeat. Each one promotes our services, teaches simple Dos and Don'ts for equipment, or reminds people to book a service. Written in plain English. A background job checks daily and sends the right one on schedule — you don't need to do anything.</p>
+          <p class="desc">Twelve messages rotate automatically — one every 14 days, on repeat. Each one promotes our services, teaches simple Dos and Don'ts for equipment, or reminds people to book a service. Written in plain English. A background job checks daily and sends the right one on schedule — you don't need to do anything. Every email also gets an automatic <b>What's new on FixIT</b> section (from <code>lib/updates.js</code>) and the three latest blog guides.</p>
           <div class="admin-note" style="margin-bottom:16px;">
             <b style="color:var(--ink);">Currently due:</b> <span id="currentCampaignName">—</span>
           </div>
           <div class="field" style="margin-bottom:14px;">
             <label for="campaignPicker">Preview or manually send any campaign in the rotation</label>
             <select id="campaignPicker">
-              <option value="welcome-overview">1. Welcome &amp; service overview</option>
-              <option value="generator-dos-donts">2. Generator Dos &amp; Don'ts</option>
-              <option value="ac-dos-donts">3. AC Dos &amp; Don'ts</option>
-              <option value="laptop-dos-donts">4. Laptop &amp; Computer Dos &amp; Don'ts</option>
-              <option value="electrical-safety">5. Electrical Safety Dos &amp; Don'ts</option>
-              <option value="cctv-security">6. CCTV &amp; Security Tips</option>
-              <option value="seasonal-reminder">7. Seasonal Maintenance Reminder</option>
-              <option value="stay-connected">8. Stay Connected Reminder</option>
+              <option value="buy-and-rent">1. Buy, rent &amp; sell with FixIT (products, how to order, benefits)</option>
+              <option value="list-with-us">2. How to list with FixIT (property, gadgets, technicians)</option>
+              <option value="new-features">3. New features (app, premium booking, rentals)</option>
+              <option value="buying-tips">4. Smart buying tips</option>
+              <option value="welcome-overview">5. Welcome &amp; service overview</option>
+              <option value="generator-dos-donts">6. Generator Dos &amp; Don'ts</option>
+              <option value="ac-dos-donts">7. AC Dos &amp; Don'ts</option>
+              <option value="laptop-dos-donts">8. Laptop &amp; Computer Dos &amp; Don'ts</option>
+              <option value="electrical-safety">9. Electrical Safety Dos &amp; Don'ts</option>
+              <option value="cctv-security">10. CCTV &amp; Security Tips</option>
+              <option value="seasonal-reminder">11. Seasonal Maintenance Reminder</option>
+              <option value="stay-connected">12. Stay Connected Reminder</option>
             </select>
           </div>
           <button class="btn btn-outline" id="campaignPreviewBtn">Preview in New Tab</button>
@@ -875,7 +886,7 @@ footer{background:var(--ink); color:var(--text-soft); padding-top:64px;}
 
         <div class="admin-card">
           <h3>Send a custom one-off email</h3>
-          <p class="desc">Outside the rotation — announce something specific to every subscriber right now.</p>
+          <p class="desc">Outside the rotation — announce something specific to every client right now.</p>
           <div class="field" style="margin-bottom:14px;">
             <label for="customSubject">Subject</label>
             <input type="text" id="customSubject" placeholder="e.g. We now cover Kubwa and Lugbe">
@@ -884,7 +895,7 @@ footer{background:var(--ink); color:var(--text-soft); padding-top:64px;}
             <label for="customMessage">Message</label>
             <textarea id="customMessage" rows="6" placeholder="Write in simple English. One idea per line is fine — line breaks are kept."></textarea>
           </div>
-          <button class="btn btn-teal" id="customSendBtn">Send Custom Email to All Subscribers</button>
+          <button class="btn btn-teal" id="customSendBtn">Send Custom Email to All Clients</button>
           <span id="customSendStatus" style="margin-left:10px; font-size:13px; color:var(--text-mute);"></span>
         </div>
       </div>
@@ -961,7 +972,7 @@ document.getElementById('qsSend').addEventListener('click', async () => {
     });
     const data = await res.json();
     if (res.ok && !data.errors) {
-      statusEl.textContent = '✓ Sent to ' + (data.recipients || 'subscribers') + '.';
+      statusEl.textContent = '✓ Sent to ' + (data.recipients || 'clients') + '.';
     } else {
       statusEl.textContent = '✗ Failed: ' + (data.errors ? JSON.stringify(data.errors) : res.status) + ' — try the OneSignal dashboard instead.';
     }
@@ -1058,14 +1069,18 @@ document.getElementById('sheetSave').addEventListener('click', () => {
 
 /* ===================== BULK EMAIL ===================== */
 const CAMPAIGN_LABELS = {
-  'welcome-overview': "1. Welcome & service overview",
-  'generator-dos-donts': "2. Generator Dos & Don'ts",
-  'ac-dos-donts': "3. AC Dos & Don'ts",
-  'laptop-dos-donts': "4. Laptop & Computer Dos & Don'ts",
-  'electrical-safety': "5. Electrical Safety Dos & Don'ts",
-  'cctv-security': "6. CCTV & Security Tips",
-  'seasonal-reminder': "7. Seasonal Maintenance Reminder",
-  'stay-connected': "8. Stay Connected Reminder",
+  'buy-and-rent': "1. Buy, rent & sell with FixIT",
+  'list-with-us': "2. How to list with FixIT",
+  'new-features': "3. New features",
+  'buying-tips': "4. Smart buying tips",
+  'welcome-overview': "5. Welcome & service overview",
+  'generator-dos-donts': "6. Generator Dos & Don'ts",
+  'ac-dos-donts': "7. AC Dos & Don'ts",
+  'laptop-dos-donts': "8. Laptop & Computer Dos & Don'ts",
+  'electrical-safety': "9. Electrical Safety Dos & Don'ts",
+  'cctv-security': "10. CCTV & Security Tips",
+  'seasonal-reminder': "11. Seasonal Maintenance Reminder",
+  'stay-connected': "12. Stay Connected Reminder",
 };
 
 async function adminApiCall(path, opts) {
@@ -1152,47 +1167,129 @@ document.getElementById('reportRetry').addEventListener('click', loadReportsPane
 document.getElementById('reportRefresh').addEventListener('click', loadReportsPanel);
 document.querySelector('[data-panel="reports"]').addEventListener('click', loadReportsPanel);
 
-document.getElementById('manualSubAdd').addEventListener('click', () => {
-  const statusEl = document.getElementById('manualSubStatus');
-  const emailsRaw = document.getElementById('manualSubEmails').value.trim();
-  const namesRaw = document.getElementById('manualSubNames').value.trim();
+/* ---- Client bulk-add (preview, batches, results) ---- */
+const STARTER_CLIENTS = ["nbnigeria@gmail.com", "nonsdale@gmail.com", "qubthar@gmail.com", "dolika@ng@aol.com", "northridgeglobals@gmail.com", "Bakare4tayo@gmail.com", "Smkassociates1992@gmail.com", "yabesalimited@gmail.com", "uwamabltd@gmail.com", "tecebet@gmail.com", "aritabuja@aritofafrica.com", "beckspoint@gmail.com", "Beaconcreativeideas@gmail.com", "info@mswitchbiz.com", "info@managementedgeltd.com", "emmanciom@gmail.com", "petchisoinvestment@gmail.com", "qualitytongroup@gmail.com", "fnapremiumnigltd@gmail.com", "Millanod_ng@yahoo.com", "info@hillany.com", "sales@hillany.com", "generalcontractandsupplies@gmail.com", "tanzeelaltd@gmail.com", "inovativeandinventive@gmail.com", "centreofcommerceltd@gmail.com", "brainsandshovels@gmail.com", "karfidakarfe@gmail.com", "info@protobrand.com.ng", "support@foreteconline.com", "info@obikings.com", "info@elijahgroup.org.ng", "obi@solutekglobal.com", "procurement@kamsmeeglobal.com", "info@kamsmeeglobal.com"];
+const CLIENT_EMAIL_RE = /^[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}$/;
+let parsedClients = [];
+let clientListCache = null;
 
-  if (!emailsRaw) { statusEl.textContent = 'Paste at least one email address.'; return; }
-
-  const emails = emailsRaw.split(',').map(s => s.trim()).filter(Boolean);
-  const names = namesRaw ? namesRaw.split(',').map(s => s.trim()) : [];
-
-  const valid = [];
-  const invalid = [];
-  emails.forEach((email, i) => {
-    if (email.indexOf('@') > -1) valid.push({ email, name: names[i] || '' });
-    else invalid.push(email);
+function parseClientInput(text) {
+  const valid = [], invalid = [], dupes = [];
+  const seen = new Set();
+  String(text || '').split(/\r?\n/).forEach(line => {
+    const tokens = line.split(/[\s,;]+/).map(s => s.replace(/^[<"']+|[>"']+$/g, '')).filter(Boolean);
+    const emailTokens = tokens.filter(s => s.indexOf('@') > -1);
+    const nameTokens = tokens.filter(s => s.indexOf('@') === -1);
+    if (!emailTokens.length) return;
+    const name = emailTokens.length === 1 ? nameTokens.join(' ') : '';
+    emailTokens.forEach(raw => {
+      const email = raw.toLowerCase();
+      if (!CLIENT_EMAIL_RE.test(email)) { invalid.push(raw); return; }
+      if (seen.has(email)) { dupes.push(email); return; }
+      seen.add(email);
+      valid.push({ email, name });
+    });
   });
+  return { valid, invalid, dupes };
+}
 
-  if (valid.length === 0) { statusEl.textContent = 'No valid email addresses found.'; return; }
-
-  if (typeof FIXIT_SHEETS_ENDPOINT === 'undefined' || FIXIT_SHEETS_ENDPOINT.indexOf('PASTE_YOUR') === 0) {
-    statusEl.textContent = 'Sheets backend not set up yet.';
+function refreshClientPreview() {
+  const r = parseClientInput(document.getElementById('clientBulkText').value);
+  parsedClients = r.valid;
+  const box = document.getElementById('clientBulkPreview');
+  const btn = document.getElementById('clientBulkAdd');
+  if (!r.valid.length && !r.invalid.length) {
+    box.textContent = 'Nothing to add yet.';
+    btn.disabled = true;
     return;
   }
+  let msg = '\u2714 ' + r.valid.length + ' valid address' + (r.valid.length === 1 ? '' : 'es');
+  if (r.dupes.length) msg += ' \u00b7 ' + r.dupes.length + ' repeated in your list (counted once)';
+  if (r.invalid.length) msg += ' \u00b7 \u26a0 ' + r.invalid.length + ' invalid, will be skipped: ' + r.invalid.join(', ');
+  box.textContent = msg;
+  btn.disabled = r.valid.length === 0;
+}
 
-  try {
-    valid.forEach(({ email, name }) => {
-      const blob = new Blob(
-        [JSON.stringify({ _sheet: 'Subscribers', email, name, source: 'manual' })],
-        { type: 'text/plain;charset=UTF-8' }
-      );
-      navigator.sendBeacon(FIXIT_SHEETS_ENDPOINT, blob);
-    });
-    statusEl.textContent = `Added ${valid.length} subscriber(s)` +
-      (invalid.length ? ` — skipped ${invalid.length} invalid: ${invalid.join(', ')}` : '') +
-      '. Refresh the count in a moment.';
-    document.getElementById('manualSubEmails').value = '';
-    document.getElementById('manualSubNames').value = '';
-  } catch (e) {
-    statusEl.textContent = 'Could not add subscribers.';
-  }
+document.getElementById('starterCount').textContent = STARTER_CLIENTS.length;
+document.getElementById('clientBulkText').addEventListener('input', refreshClientPreview);
+document.getElementById('clientLoadStarter').addEventListener('click', () => {
+  document.getElementById('clientBulkText').value = STARTER_CLIENTS.join('\n');
+  refreshClientPreview();
 });
+document.getElementById('clientFile').addEventListener('change', (ev) => {
+  const f = ev.target.files && ev.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const box = document.getElementById('clientBulkText');
+    box.value = (box.value ? box.value + '\n' : '') + String(reader.result || '');
+    refreshClientPreview();
+  };
+  reader.readAsText(f);
+  ev.target.value = '';
+});
+
+document.getElementById('clientBulkAdd').addEventListener('click', async () => {
+  const statusEl = document.getElementById('clientBulkStatus');
+  const resultEl = document.getElementById('clientBulkResult');
+  const btn = document.getElementById('clientBulkAdd');
+  if (!parsedClients.length) return;
+  btn.disabled = true;
+  resultEl.textContent = '';
+  const BATCH = 8;
+  const total = { added: 0, alreadyOnList: 0, failed: 0, heldBack: 0 };
+  let lastTotal = null;
+  for (let i = 0; i < parsedClients.length; i += BATCH) {
+    const slice = parsedClients.slice(i, i + BATCH);
+    statusEl.textContent = 'Adding ' + Math.min(i + BATCH, parsedClients.length) + ' of ' + parsedClients.length + '\u2026';
+    const { ok, data } = await adminApiCall('/api/subscribers', { method: 'POST', body: JSON.stringify({ items: slice, source: 'admin-import' }) });
+    if (!ok) {
+      statusEl.textContent = '';
+      resultEl.textContent = '\u274c ' + ((data && data.error) || 'Could not add clients.') + ' Added so far: ' + total.added + '.';
+      btn.disabled = false;
+      return;
+    }
+    total.added += data.added || 0;
+    total.alreadyOnList += data.alreadyOnList || 0;
+    total.failed += data.failed || 0;
+    total.heldBack += data.heldBack || 0;
+    lastTotal = data.total;
+  }
+  statusEl.textContent = '';
+  resultEl.innerHTML = '\u2705 <b>' + total.added + ' client' + (total.added === 1 ? '' : 's') + ' added.</b>' +
+    (total.alreadyOnList ? '<br>' + total.alreadyOnList + ' already on the list.' : '') +
+    (total.heldBack ? '<br>' + total.heldBack + ' not added because they unsubscribed earlier.' : '') +
+    (total.failed ? '<br>\u26a0 ' + total.failed + ' could not be saved. Try again.' : '') +
+    (lastTotal != null ? '<br>Active clients now: <b>' + lastTotal + '</b>.' : '');
+  if (lastTotal != null) document.getElementById('subCount').textContent = lastTotal;
+  document.getElementById('clientBulkText').value = '';
+  refreshClientPreview();
+  clientListCache = null;
+});
+
+/* ---- View client list ---- */
+async function renderClientList() {
+  const rowsEl = document.getElementById('clientListRows');
+  if (!clientListCache) {
+    rowsEl.textContent = 'Loading\u2026';
+    const { ok, data } = await adminApiCall('/api/subscribers?all=1');
+    if (!ok) { rowsEl.textContent = (data && data.error) || 'Could not load the list.'; return; }
+    clientListCache = data.list || [];
+  }
+  const q = document.getElementById('clientListSearch').value.trim().toLowerCase();
+  const rows = clientListCache.filter(c => !q || (c.email + ' ' + (c.name || '')).toLowerCase().indexOf(q) > -1);
+  rowsEl.innerHTML = rows.length
+    ? rows.map(c => '<div style="padding:4px 0; border-bottom:1px solid var(--line-dark);">' + String(c.email).replace(/[<>&]/g, '') + (c.name ? ' <span style="color:var(--text-mute);">\u00b7 ' + String(c.name).replace(/[<>&]/g, '') + '</span>' : '') + '</div>').join('')
+    : 'No clients match.';
+}
+document.getElementById('clientListToggle').addEventListener('click', () => {
+  const box = document.getElementById('clientListBox');
+  const open = box.style.display === 'none';
+  box.style.display = open ? '' : 'none';
+  document.getElementById('clientListToggle').textContent = open ? 'Hide client list' : 'View client list';
+  if (open) renderClientList();
+});
+document.getElementById('clientListSearch').addEventListener('input', renderClientList);
 
 document.getElementById('campaignPreviewBtn').addEventListener('click', () => {
   const id = document.getElementById('campaignPicker').value;
@@ -1208,11 +1305,11 @@ document.getElementById('campaignPreviewBtn').addEventListener('click', () => {
 document.getElementById('campaignSendBtn').addEventListener('click', async () => {
   const id = document.getElementById('campaignPicker').value;
   const statusEl = document.getElementById('campaignSendStatus');
-  if (!confirm('Send "' + (CAMPAIGN_LABELS[id] || id) + '" to every subscriber now?')) return;
+  if (!confirm('Send "' + (CAMPAIGN_LABELS[id] || id) + '" to every client now?')) return;
   statusEl.textContent = 'Sending…';
   const { ok, data } = await adminApiCall('/api/send-bulk-email', { method: 'POST', body: JSON.stringify({ campaignId: id }) });
   statusEl.textContent = ok
-    ? `Sent to ${data.sent} subscriber(s)${data.failed ? `, ${data.failed} failed` : ''}.`
+    ? `Sent to ${data.sent} client(s)${data.failed ? `, ${data.failed} failed` : ''}.`
     : 'Failed: ' + (data.error || 'unknown error');
 });
 
@@ -1221,11 +1318,11 @@ document.getElementById('customSendBtn').addEventListener('click', async () => {
   const message = document.getElementById('customMessage').value.trim();
   const statusEl = document.getElementById('customSendStatus');
   if (!subject || !message) { statusEl.textContent = 'Fill in both subject and message.'; return; }
-  if (!confirm('Send this custom email to every subscriber now?')) return;
+  if (!confirm('Send this custom email to every client now?')) return;
   statusEl.textContent = 'Sending…';
   const { ok, data } = await adminApiCall('/api/send-bulk-email', { method: 'POST', body: JSON.stringify({ mode: 'custom', subject, message }) });
   statusEl.textContent = ok
-    ? `Sent to ${data.sent} subscriber(s)${data.failed ? `, ${data.failed} failed` : ''}.`
+    ? `Sent to ${data.sent} client(s)${data.failed ? `, ${data.failed} failed` : ''}.`
     : 'Failed: ' + (data.error || 'unknown error');
 });
 </script>

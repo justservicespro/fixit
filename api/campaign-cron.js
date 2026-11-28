@@ -21,6 +21,7 @@ const { fetchSubscribers, logCampaignSend } = require('../lib/subscribers');
 const { sendBulkEmail, getTransporter } = require('../lib/mailer');
 const { getCurrentCampaign, isSendDay } = require('../lib/campaigns');
 const { fetchReport, logEmailSent, buildReportEmailHtml } = require('../lib/report');
+const { composeCampaign } = require('../lib/digest');
 
 const REPORT_WINDOW_DAYS = 14;
 
@@ -76,7 +77,8 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const result = await sendBulkEmail(subResult.subscribers, campaign.subject, campaign.html, SMTP_USER);
+    const composed = await composeCampaign(campaign); // adds "What's new" + latest guides
+    const result = await sendBulkEmail(subResult.subscribers, composed.subject, composed.html, SMTP_USER);
     await logCampaignSend(campaign.id, result.sent, `auto sent:${result.sent} failed:${result.failed}`);
 
     const report = await sendBiWeeklyReport({ subject: campaign.subject, sent: result.sent, failed: result.failed });
