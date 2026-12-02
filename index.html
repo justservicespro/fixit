@@ -2265,31 +2265,31 @@ footer{background:var(--ink); color:var(--text-soft); padding-top:64px;}
 
 
 <script>
-/* Free smart watch banner: appears when the gadget section scrolls into view, closes on X,
-   after 10 seconds, or when the visitor scrolls past the section. Shown once per visit. */
+/* Free smart watch banner: appears every time the gadget section scrolls into view (and on every visit).
+   It closes on the X, after 10 seconds, or when the visitor scrolls past the section.
+   If it was closed while the section is still on screen, it comes back the next time they scroll to it. */
 (function () {
   var sec = document.getElementById('new-arrivals'), box = document.getElementById('fwBanner');
   if (!sec || !box || !('IntersectionObserver' in window)) { return; }
-  var KEY = 'fxFreeWatchSeen', timer = null, done = false;
-  try { if (sessionStorage.getItem(KEY)) { return; } } catch (e) { /* storage blocked: still show once per page */ }
-  function mark() { done = true; try { sessionStorage.setItem(KEY, '1'); } catch (e) { /* ignore */ } }
+  var timer = null, hideTimer = null, armed = true;
   function show() {
-    if (done || !box.hidden) { return; }
+    clearTimeout(hideTimer); clearTimeout(timer);
+    box.classList.remove('on');
     box.hidden = false;
-    requestAnimationFrame(function () { requestAnimationFrame(function () { box.classList.add('on'); }); });
-    timer = setTimeout(function () { hide(true); }, 10000);
+    void box.offsetWidth; /* restart the slide-in and the 10s countdown bar */
+    box.classList.add('on');
+    timer = setTimeout(hide, 10000);
   }
-  function hide(finish) {
+  function hide() {
     clearTimeout(timer);
     box.classList.remove('on');
-    setTimeout(function () { box.hidden = true; }, 450);
-    if (finish) { mark(); }
+    hideTimer = setTimeout(function () { box.hidden = true; }, 450);
   }
-  document.getElementById('fwClose').addEventListener('click', function () { hide(true); });
+  document.getElementById('fwClose').addEventListener('click', hide);
   new IntersectionObserver(function (en) {
     var e = en[0];
-    if (e.isIntersecting && e.intersectionRatio >= 0.2) { show(); }
-    else if (!e.isIntersecting && box.classList.contains('on')) { hide(true); }
+    if (!e.isIntersecting) { armed = true; if (box.classList.contains('on')) { hide(); } return; }
+    if (e.intersectionRatio >= 0.2 && armed) { armed = false; show(); }
   }, { threshold: [0, 0.2] }).observe(sec);
 })();
 </script>
