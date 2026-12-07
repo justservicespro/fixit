@@ -1,0 +1,47 @@
+// /api/send-email: lead is saved first; email failures never lose it; formsubmit.co is gone
+const H = require('./helpers.js'); const { ok } = H;
+const Module = require('module');
+let sendBehaviour = 'ok'; const sent = [];
+const realLoad = Module._load;
+Module._load = function (request, parent, isMain) {
+  if (request === 'nodemailer') return { createTransport: () => ({ sendMail: async (m) => { if (sendBehaviour === 'fail') throw new Error('smtp down'); sent.push(m); return {}; } }) };
+  return realLoad.apply(this, arguments);
+};
+process.env.SMTP_HOST = 'smtp.test'; process.env.SMTP_USER = 'u'; process.env.SMTP_PASS = 'p'; process.env.BUSINESS_EMAIL = 'biz@test.com';
+const db = require('../lib/db.js');
+const handler = require('../api/send-email.js');
+let stored = []; let dbMode = 'ok'; let limited = false; const statuses = [];
+db.isConfigured = () => dbMode !== 'off';
+db.ensureSchema = async () => { if (dbMode === 'down') throw new Error('db down'); return true; };
+db.hashIp = () => 'iphash';
+db.tooManyRecent = async () => limited;
+db.saveLead = async (a) => { stored.push(a); return stored.length; };
+db.setEmailStatus = async (id, s) => { statuses.push([id, s]); };
+const mkRes = () => { const r = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, status(c) { this.code = c; return this; }, json(o) { this.body = o; return this; }, send(t) { this.body = t; return this; }, end() { return this; } }; return r; };
+const call = async (body, headers = {}) => { const res = mkRes(); await handler({ method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, headers), body }, res); return res; };
+const booking = { formType: 'booking', 'Full Name': 'Tola A', 'Phone Number': '08030000000', 'Email Address': 't@x.com', 'Service Needed': 'AC Repair', 'Location in Abuja': 'Jabi', 'Describe the Problem': 'Not cooling' };
+(async () => {
+  let r = await call(booking);
+  ok(r.code === 200 && r.body.saved === true && r.body.emailed === true && stored.length === 1 && sent.length === 2, 'saved + emailed (business notification and customer autoresponse)');
+  ok(statuses.some((s) => s[1] === 'sent'), 'email status recorded as sent');
+  sendBehaviour = 'fail'; stored = [];
+  r = await call(booking);
+  ok(r.code === 200 && r.body.saved === true && r.body.emailed === false, 'SMTP down but lead saved -> still 200 (emailed:false)');
+  dbMode = 'down'; sendBehaviour = 'fail';
+  r = await call(booking);
+  ok(r.code === 502, 'database AND email down -> error so the visitor sees the call/WhatsApp fallback');
+  sendBehaviour = 'ok'; sent.length = 0;
+  r = await call(booking);
+  ok(r.code === 200 && r.body.saved === false && r.body.emailed === true, 'database down, email ok -> still works');
+  dbMode = 'ok'; limited = true;
+  r = await call(booking); ok(r.code === 429, 'rate limit returns 429');
+  limited = false; stored = []; sent.length = 0;
+  r = await call(Object.assign({ _honey: 'bot' }, booking)); ok(r.code === 200 && stored.length === 0 && sent.length === 0, 'honeypot: nothing stored or sent');
+  stored = []; r = await call({ formType: 'bogus', 'Full Name': 'Z', 'Phone Number': '0803' }); ok(r.code === 200 && stored[0].formType === 'booking', 'unknown formType falls back to a booking (existing behaviour)');
+  r = await call('Full+Name=Z&formType=booking', { 'content-type': 'application/x-www-form-urlencoded' }); ok(typeof r.body === 'string' || r.code >= 400, 'plain HTML form post gets an HTML (or error) answer, not JSON');
+  const big = Object.assign({}, booking, { 'Describe the Problem': 'x'.repeat(9000) });
+  stored = []; r = await call(big); ok(stored[0] && String(stored[0].fields['Describe the Problem']).length === 4000, 'oversized fields are clipped');
+  const fs = H.fs; const cfg = H.read('config.js') + H.read('index.html') + H.read('book-a-service.html') + H.read('technicians.html');
+  ok(!/formsubmit/i.test(cfg), 'no formsubmit.co left in the site code');
+  H.done();
+})();
