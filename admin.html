@@ -820,7 +820,7 @@ footer{background:var(--ink); color:var(--text-soft); padding-top:64px;}
             <li><code>SHEETS_ENDPOINT</code> — your Apps Script web app URL (same as <code>FIXIT_SHEETS_ENDPOINT</code> in config.js)</li>
             <li><code>SHEETS_ADMIN_TOKEN</code> — must match <code>ADMIN_TOKEN</code> inside google-apps-script.gs</li>
             <li><code>ADMIN_PASSCODE</code> — set to <code>Its1984@1</code> (same passcode as this dashboard)</li>
-            <li><code>CRON_SECRET</code> — set to <code>oWgxZq5HbIdfl2n9KgZeHzACJdvgoARK</code> (already baked into vercel.json's cron path)</li>
+            <li><code>CRON_SECRET</code> — set to a long random value, only in Vercel (Vercel Cron sends it automatically as a Bearer token)</li>
           </ul>
         </div>
         <div class="admin-note">Your Gmail SMTP variables (<code>SMTP_HOST</code>, <code>SMTP_PORT</code>, <code>SMTP_USER</code>, <code>SMTP_PASS</code>) are already set — bulk email reuses those.</div>
