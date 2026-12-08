@@ -14,8 +14,8 @@
  *      report always lands right after the campaign it's reporting on.
  *
  * Protected by CRON_SECRET so a stranger can't hit this URL and trigger a
- * bulk send — set CRON_SECRET on Vercel, and reference it in vercel.json's
- * cron path as ?secret=... (see vercel.json in this repo).
+ * bulk send — set CRON_SECRET on Vercel, and Vercel Cron sends it as a Bearer
+ * token automatically (do not put it in vercel.json).
  */
 const { fetchSubscribers, logCampaignSend } = require('../lib/subscribers');
 const { sendBulkEmail, getTransporter } = require('../lib/mailer');
@@ -53,7 +53,8 @@ async function sendBiWeeklyReport(campaignInfo) {
 
 module.exports = async (req, res) => {
   const { CRON_SECRET, SMTP_USER } = process.env;
-  if (!CRON_SECRET || req.query.secret !== CRON_SECRET) {
+  // Vercel Cron sends `Authorization: Bearer <CRON_SECRET>` automatically; the secret must never appear in a URL or in the repo.
+  if (!CRON_SECRET || req.headers.authorization !== `Bearer ${CRON_SECRET}`) {
     return res.status(401).json({ ok: false, error: 'Unauthorized' });
   }
 

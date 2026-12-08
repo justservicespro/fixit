@@ -43,10 +43,10 @@ value). This is what lets the Bulk Email panel's buttons call the
 ## New — cron job protection
 
 ```
-CRON_SECRET=oWgxZq5HbIdfl2n9KgZeHzACJdvgoARK
+CRON_SECRET=<long random value, set only in Vercel>
 ```
-Must match the `secret=` value already baked into the cron path inside
-`vercel.json`. Stops strangers from triggering bulk sends by guessing the URL.
+Vercel Cron sends it automatically as `Authorization: Bearer <CRON_SECRET>`. Never put it in
+`vercel.json` or the URL. Stops strangers from triggering bulk sends.
 
 ---
 
