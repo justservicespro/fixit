@@ -43,5 +43,102 @@
     "api/subscribers.js": {
       "maxDuration": 30
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/ac-dos-donts.html",
+      "destination": "/blog/ac-dos-donts.html",
+      "permanent": true
+    },
+    {
+      "source": "/cctv-buying-guide.html",
+      "destination": "/blog/cctv-buying-guide.html",
+      "permanent": true
+    },
+    {
+      "source": "/cctv-maintenance-how-to.html",
+      "destination": "/blog/cctv-maintenance-how-to.html",
+      "permanent": true
+    },
+    {
+      "source": "/choosing-inverter-ups-guide.html",
+      "destination": "/blog/choosing-inverter-ups-guide.html",
+      "permanent": true
+    },
+    {
+      "source": "/electrical-safety-guide.html",
+      "destination": "/blog/electrical-safety-guide.html",
+      "permanent": true
+    },
+    {
+      "source": "/extension-cord-overload-dos-donts.html",
+      "destination": "/blog/extension-cord-overload-dos-donts.html",
+      "permanent": true
+    },
+    {
+      "source": "/fire-safety-office-home-guide.html",
+      "destination": "/blog/fire-safety-office-home-guide.html",
+      "permanent": true
+    },
+    {
+      "source": "/generator-buying-dos-donts.html",
+      "destination": "/blog/generator-buying-dos-donts.html",
+      "permanent": true
+    },
+    {
+      "source": "/generator-maintenance-guide.html",
+      "destination": "/blog/generator-maintenance-guide.html",
+      "permanent": true
+    },
+    {
+      "source": "/laptop-cleaning-battery-how-to.html",
+      "destination": "/blog/laptop-cleaning-battery-how-to.html",
+      "permanent": true
+    },
+    {
+      "source": "/laptop-overheating-guide.html",
+      "destination": "/blog/laptop-overheating-guide.html",
+      "permanent": true
+    },
+    {
+      "source": "/phone-repair-dos-donts.html",
+      "destination": "/blog/phone-repair-dos-donts.html",
+      "permanent": true
+    },
+    {
+      "source": "/printer-care-dos-donts.html",
+      "destination": "/blog/printer-care-dos-donts.html",
+      "permanent": true
+    },
+    {
+      "source": "/printer-paper-jam-how-to.html",
+      "destination": "/blog/printer-paper-jam-how-to.html",
+      "permanent": true
+    },
+    {
+      "source": "/rainy-season-equipment-checklist.html",
+      "destination": "/blog/rainy-season-equipment-checklist.html",
+      "permanent": true
+    },
+    {
+      "source": "/seasonal-generator-checklist-dry-season.html",
+      "destination": "/blog/seasonal-generator-checklist-dry-season.html",
+      "permanent": true
+    },
+    {
+      "source": "/smart-home-security-trends.html",
+      "destination": "/blog/smart-home-security-trends.html",
+      "permanent": true
+    },
+    {
+      "source": "/solar-inverter-nigeria-trends.html",
+      "destination": "/blog/solar-inverter-nigeria-trends.html",
+      "permanent": true
+    },
+    {
+      "source": "/workplace-ppe-safety-guide.html",
+      "destination": "/blog/workplace-ppe-safety-guide.html",
+      "permanent": true
+    }
+  ]
 }
