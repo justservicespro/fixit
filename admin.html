@@ -558,7 +558,7 @@ footer{background:var(--ink); color:var(--text-soft); padding-top:64px;}
 <div class="gate-overlay" id="gateOverlay">
   <div class="gate-box">
     <h2>FixIT Abuja Admin</h2>
-    <p>Enter the admin passcode to continue.<br><span style="font-size:11.5px; opacity:0.8;">Note: this is a light deterrent for a small team, not secure authentication — don't use this dashboard on a shared or public computer, and don't treat the passcode as a real secret.</span></p>
+    <p>Enter the admin passcode to continue.<br><span style="font-size:11.5px; opacity:0.8;">Checked securely on the server. Don't use this dashboard on a shared or public computer.</span></p>
     <input type="password" id="gatePassword" placeholder="Passcode" autocomplete="off">
     <div class="gate-error" id="gateError">Incorrect passcode. Try again.</div>
     <button class="btn btn-amber btn-block" id="gateSubmit">Enter Dashboard</button>
@@ -819,7 +819,7 @@ footer{background:var(--ink); color:var(--text-soft); padding-top:64px;}
           <ul style="margin:8px 0 0; padding-left:20px;">
             <li><code>SHEETS_ENDPOINT</code> — your Apps Script web app URL (same as <code>FIXIT_SHEETS_ENDPOINT</code> in config.js)</li>
             <li><code>SHEETS_ADMIN_TOKEN</code> — must match <code>ADMIN_TOKEN</code> inside google-apps-script.gs</li>
-            <li><code>ADMIN_PASSCODE</code> — set to <code>Its1984@1</code> (same passcode as this dashboard)</li>
+            <li><code>ADMIN_PASSCODE</code> — the passcode you type to open this dashboard (set it only in Vercel)</li>
             <li><code>CRON_SECRET</code> — set to a long random value, only in Vercel (Vercel Cron sends it automatically as a Bearer token)</li>
           </ul>
         </div>
@@ -906,26 +906,53 @@ footer{background:var(--ink); color:var(--text-soft); padding-top:64px;}
 
 <script>
 /* ===================== PASSCODE GATE ===================== */
-const ADMIN_PASSCODE = 'Its1984@1'; // change this to your own passcode
+// The passcode is checked on the server (/api/admin-login) against the
+// ADMIN_PASSCODE env var on Vercel. Nothing secret lives in this file.
 const gateOverlay = document.getElementById('gateOverlay');
 const adminShell = document.getElementById('adminShell');
+const ADMIN_TOKEN_KEY = 'fixit_admin_token';
 
-function tryUnlock(){
-  const val = document.getElementById('gatePassword').value;
-  if (val === ADMIN_PASSCODE) {
-    sessionStorage.setItem('fixit_admin_unlocked', '1');
-    gateOverlay.style.display = 'none';
-    adminShell.classList.add('ready');
-  } else {
-    document.getElementById('gateError').style.display = 'block';
+function getAdminToken(){ try { return sessionStorage.getItem(ADMIN_TOKEN_KEY) || ''; } catch (e) { return ''; } }
+function unlockShell(){ gateOverlay.style.display = 'none'; adminShell.classList.add('ready'); }
+
+async function tryUnlock(){
+  const input = document.getElementById('gatePassword');
+  const err = document.getElementById('gateError');
+  const btn = document.getElementById('gateSubmit');
+  err.style.display = 'none';
+  if (btn) btn.disabled = true;
+  try {
+    const res = await fetch('/api/admin-login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ passcode: input.value })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.ok && data.token) {
+      try { sessionStorage.setItem(ADMIN_TOKEN_KEY, data.token); } catch (e) {}
+      input.value = '';
+      unlockShell();
+    } else {
+      err.textContent = data.error || 'Incorrect passcode. Try again.';
+      err.style.display = 'block';
+    }
+  } catch (e) {
+    err.textContent = 'Could not reach the server. Check your connection and try again.';
+    err.style.display = 'block';
+  } finally {
+    if (btn) btn.disabled = false;
   }
 }
 document.getElementById('gateSubmit').addEventListener('click', tryUnlock);
 document.getElementById('gatePassword').addEventListener('keydown', (e) => { if (e.key === 'Enter') tryUnlock(); });
-if (sessionStorage.getItem('fixit_admin_unlocked') === '1') {
-  gateOverlay.style.display = 'none';
-  adminShell.classList.add('ready');
-}
+(async function resumeSession(){
+  const t = getAdminToken();
+  if (!t) return;
+  try {
+    const res = await fetch('/api/admin-login', { headers: { 'x-admin-token': t } });
+    if (res.ok) unlockShell(); else sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+  } catch (e) {}
+})();
 
 /* ===================== TAB NAVIGATION ===================== */
 document.querySelectorAll('.admin-nav-btn').forEach(btn => {
@@ -1085,7 +1112,7 @@ const CAMPAIGN_LABELS = {
 
 async function adminApiCall(path, opts) {
   opts = opts || {};
-  opts.headers = Object.assign({ 'Content-Type': 'application/json', 'x-admin-passcode': ADMIN_PASSCODE }, opts.headers || {});
+  opts.headers = Object.assign({ 'Content-Type': 'application/json', 'x-admin-token': getAdminToken() }, opts.headers || {});
   try {
     const res = await fetch(path, opts);
     const data = await res.json().catch(() => ({}));

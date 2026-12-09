@@ -17,8 +17,8 @@
  *    Name it something like "FixIT Abuja — Submissions".
  * 2. In the sheet, go to Extensions → Apps Script.
  * 3. Delete any starter code in the editor, and paste in this entire file.
- *    (ADMIN_TOKEN below already has a working default — change it later if
- *    you want, just keep SHEETS_ADMIN_TOKEN on Vercel matching whatever you set.)
+ *    Then Project Settings (gear) → Script Properties → add ADMIN_TOKEN with a
+ *    long random value. Never paste the token into this file (the repo is public).
  * 4. Click Deploy → New deployment.
  *    - Click the gear icon next to "Select type" → choose "Web app".
  *    - Description: "FixIT Abuja form intake" (or anything).
@@ -33,7 +33,7 @@
  * 7. On Vercel, add environment variables — see the full default list in
  *    ENV_VARS.md (included alongside this file). The short version:
  *      SHEETS_ENDPOINT    = the web app URL from step 5
- *      SHEETS_ADMIN_TOKEN = WRjA1I_7c-NtDe5mju9024ticxM2V-p5   (matches ADMIN_TOKEN below)
+ *      SHEETS_ADMIN_TOKEN = the same value as the ADMIN_TOKEN Script Property
  *
  * The script auto-creates tabs the first time each type of form is
  * submitted: "Bookings", "TechnicianApplications", "ContactRequests",
@@ -57,7 +57,9 @@
  * arrays in getHeadersFor() below to match.
  */
 
-var ADMIN_TOKEN = 'WRjA1I_7c-NtDe5mju9024ticxM2V-p5'; // default — change if you want, just keep SHEETS_ADMIN_TOKEN on Vercel matching
+// Read from Script Properties so the secret never lives in source control.
+// An unset property fails closed (no admin reads possible).
+var ADMIN_TOKEN = PropertiesService.getScriptProperties().getProperty('ADMIN_TOKEN') || ('unset-' + Utilities.getUuid());
 
 function doPost(e) {
   var lock = LockService.getScriptLock();

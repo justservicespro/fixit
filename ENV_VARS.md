@@ -25,20 +25,18 @@ Where form-submission notifications land. If you skip this, it defaults to
 
 ```
 SHEETS_ENDPOINT=<see note 2>
-SHEETS_ADMIN_TOKEN=WRjA1I_7c-NtDe5mju9024ticxM2V-p5
+SHEETS_ADMIN_TOKEN=<long random value — set only in Vercel and in Apps Script>
 ```
-`SHEETS_ADMIN_TOKEN` must always match the `ADMIN_TOKEN` constant near the
-top of `google-apps-script.gs` — they're already set to the same value above,
-so no extra step needed unless you change one of them.
+`SHEETS_ADMIN_TOKEN` must match the `ADMIN_TOKEN` Script Property in the
+Apps Script project (Project Settings → Script Properties). Never commit it.
 
 ## New — admin dashboard API auth
 
 ```
-ADMIN_PASSCODE=Its1984@1
+ADMIN_PASSCODE=<your dashboard passcode — set only in Vercel>
 ```
-Must match `ADMIN_PASSCODE` inside `admin.html` (already set to the same
-value). This is what lets the Bulk Email panel's buttons call the
-`/api/subscribers` and `/api/send-bulk-email` endpoints.
+Checked server-side by `/api/admin-login`; admin.html holds no copy of it.
+Changing it on Vercel logs out every open dashboard session.
 
 ## New — cron job protection
 
