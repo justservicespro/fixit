@@ -258,7 +258,7 @@
     },
     {"@type": "Question", "name": "Should I ask for a quote when the technician contacts me?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, always. When your technician calls or messages you, ask for a written quote (WhatsApp is fine) before any work starts, and agree the scope and price first. Never pay large upfront amounts."}},
     {"@type": "Question", "name": "How much does it cost to rent a projector in Abuja?", "acceptedAnswer": {"@type": "Answer", "text": "The InFocus 3200-lumen HD projector (HDMI, VGA, wireless) is ₦20,000 per day and the HY300 wireless 4K-support projector (HDMI) is ₦10,000 per day. Tap Book Now to reserve on WhatsApp."}},
-    {"@type": "Question", "name": "How does selling gadgets to FixIT Abuja work?", "acceptedAnswer": {"@type": "Answer", "text": "Send us the item, condition and your location on WhatsApp. We inspect it and make a cash offer. Our distress-sale offers are typically 40–60% below market price; you are trading price for speed and certainty. No haggling with strangers, no waiting weeks for a buyer."}},
+    {"@type": "Question", "name": "How does selling gadgets to FixIT Abuja work?", "acceptedAnswer": {"@type": "Answer", "text": "Send us the item, condition and your location on WhatsApp. We inspect it and make a cash offer. Items must be in good working condition. Our distress-sale offer is at least 40% below the current market price of the same item fairly used, or at least 30% below the brand-new market price if the item is 3 months old or less; you are trading price for speed and certainty. No haggling with strangers, no waiting weeks for a buyer."}},
     {"@type": "Question", "name": "Can I list my property on JustBuys?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, submit your property brief at justbuys.deals. You must own the property, or be directly related to or in direct contact with the owner. Agent listings are not allowed."}}
   ]
 }
@@ -716,6 +716,15 @@ nav.links a:hover{color:#fff; border-color:var(--amber);}
 .wwb-tags li{font-size:12px; font-weight:700; letter-spacing:0.02em; color:var(--teal-dark); background:rgba(18,165,148,0.10); border-radius:999px; padding:6px 13px;}
 .wwb-banner{background:var(--amber); color:var(--ink); font-weight:700; font-size:13px; padding:11px 16px; border-radius:5px; line-height:1.4;}
 .wwb-card .btn{align-self:flex-start; margin-top:4px;}
+.wwb-price{border:1.5px solid var(--ink); border-radius:6px; overflow:hidden; background:#fff;}
+.wwb-price-head{background:var(--ink); color:#fff; font-size:11.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; padding:8px 14px;}
+.wwb-price-row{display:flex; gap:14px; align-items:center; padding:11px 14px; border-top:1px solid rgba(0,0,0,.08);}
+.wwb-price-row:first-of-type{border-top:0;}
+.wwb-price-pct{flex:0 0 auto; min-width:86px; font-family:'Archivo Black',sans-serif; font-size:22px; line-height:1; color:var(--ink);}
+.wwb-price-pct small{display:block; font-family:Inter,sans-serif; font-size:10.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; opacity:.65; margin-top:3px;}
+.wwb-price-txt{font-size:13.5px; line-height:1.45;}
+.wwb-price-txt b{display:block; font-size:14px;}
+.wwb-price-foot{font-size:12px; padding:9px 14px; background:var(--amber); font-weight:600; line-height:1.4;}
 
 
 nav.links a{white-space:nowrap;}
@@ -1908,7 +1917,7 @@ footer{background:var(--ink); color:var(--text-soft); padding-top:64px;}
       </div>
       <div class="faq-item">
         <button class="faq-q" aria-expanded="false">How does selling gadgets to FixIT Abuja work? <span class="plus">+</span></button>
-        <div class="faq-a"><p>Send us the item, condition and your location on WhatsApp. We inspect it and make a cash offer. Our distress-sale offers are typically 40–60% below market price; you are trading price for speed and certainty. No haggling with strangers, no waiting weeks for a buyer.</p></div>
+        <div class="faq-a"><p>Send us the item, condition and your location on WhatsApp. We inspect it and make a cash offer. Items must be in good working condition. Our distress-sale offer is at least 40% below the current market price of the same item fairly used, or at least 30% below the brand-new market price if the item is 3 months old or less; you are trading price for speed and certainty. No haggling with strangers, no waiting weeks for a buyer.</p></div>
       </div>
       <div class="faq-item">
         <button class="faq-q" aria-expanded="false">Can I list my property on JustBuys? <span class="plus">+</span></button>
@@ -1963,7 +1972,7 @@ footer{background:var(--ink); color:var(--text-soft); padding-top:64px;}
     <div class="section-head">
       <div class="eyebrow">Distress Sale? Cash In Fast</div>
       <h2>We buy gadgets for instant cash</h2>
-      <p>Relocating, upgrading, owing or just need cash today? Gadgets are our core business. Send it, we inspect it, you get a cash offer fast. Distress-sale offers typically land <b>40–60% below market price</b>: that is the price of speed, certainty and zero haggling with strangers.</p>
+      <p>Relocating, upgrading, owing or just need cash today? Gadgets are our core business. Send it, we inspect it, you get a cash offer fast. We buy distress items <b>in good working condition</b> at a clear discount to the market: that is the price of speed, certainty and zero haggling with strangers.</p>
     </div>
     <div class="wwb-grid">
       <div class="wwb-card wwb-feature">
@@ -1974,7 +1983,18 @@ footer{background:var(--ink); color:var(--text-soft); padding-top:64px;}
           <h3>Gadgets: laptops, consoles, drones, VR, audio, cameras &amp; more</h3>
           <p>Laptops, tablets, game consoles, drones, VR headsets, smartwatches, audio gear, projectors, cameras and more. Working condition (screen, keyboard, battery, ports all functional). Tell us what you have and where you are in Abuja, and we come back with an offer.</p>
           <ul class="wwb-tags"><li>Laptops &amp; MacBooks</li><li>Tablets &amp; iPads</li><li>PlayStation &amp; Xbox Consoles</li><li>Game Controllers</li><li>Drones</li><li>VR Headsets</li><li>Smartwatches</li><li>Headphones &amp; AirPods</li><li>Bluetooth &amp; Smart Speakers</li><li>Projectors</li><li>Action &amp; Smart Cameras</li><li>Power Banks</li><li>Routers &amp; Networking</li></ul>
-          <div class="wwb-banner">💸 Distress sale: typically 40–60% below market price. Fast cash, no long wait.</div>
+          <div class="wwb-price" role="group" aria-label="How we price distress-sale offers">
+            <div class="wwb-price-head">💸 How our distress-sale offer is priced</div>
+            <div class="wwb-price-row">
+              <div class="wwb-price-pct">40%+<small>below</small></div>
+              <div class="wwb-price-txt"><b>Fairly used items</b>At least 40% below today&rsquo;s market price for the same item, fairly used.</div>
+            </div>
+            <div class="wwb-price-row">
+              <div class="wwb-price-pct">30%+<small>below</small></div>
+              <div class="wwb-price-txt"><b>Nearly new (3 months old or less)</b>At least 30% below today&rsquo;s brand-new market price.</div>
+            </div>
+            <div class="wwb-price-foot">Items must be in good working condition. Fast cash after inspection, no long wait.</div>
+          </div>
           <button type="button" class="btn btn-teal" onclick="fixitOpenEnquiry('Gadgets (Laptops, Consoles, Drones, VR, Audio, Cameras &amp; more)', 'sell')">Sell Your Gadget</button>
         </div>
       </div>
