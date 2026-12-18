@@ -1386,6 +1386,40 @@ function wireSheetsSync(formId, sheetName) {
     } catch (e) {}
   });
 }
+/* ===================== Technician application -> WhatsApp (in addition to email + Sheets) ===================== */
+function wireWhatsAppCopy(formId, phone, title) {
+  const form = document.getElementById(formId);
+  if (!form) return;
+  form.addEventListener('submit', () => {
+    try {
+      const fd = new FormData(form);
+      if ((fd.get('_honey') || '').trim()) return; // bot trap filled: skip
+      const lines = [title, ''];
+      fd.forEach((value, key) => {
+        if (key.startsWith('_') || typeof value !== 'string') return;
+        const v = value.trim();
+        if (v) lines.push('*' + key + ':* ' + v);
+      });
+      const url = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(lines.join('\n'));
+      // Opened inside the submit click, so browsers treat it as user-initiated.
+      const win = window.open(url, '_blank', 'noopener');
+      // Always leave a manual link too, in case a popup blocker stopped it.
+      let link = form.querySelector('.wa-copy-link');
+      if (!link) {
+        link = document.createElement('a');
+        link.className = 'wa-copy-link';
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.style.cssText = 'display:inline-block; margin-top:12px; background:#25D366; color:#fff; ' +
+          'text-decoration:none; font-weight:700; padding:10px 16px; border-radius:6px; font-size:14px;';
+        link.textContent = win ? '💬 WhatsApp didn\u2019t open? Send your details here' : '💬 Send your details on WhatsApp';
+        form.appendChild(link);
+      }
+      link.href = url;
+    } catch (e) {}
+  });
+}
+  wireWhatsAppCopy('expertForm', '2348079926755', '*New technician application — FixIT Abuja*');
   wireSheetsSync('expertForm', 'TechnicianApplications');
   wireSheetsSync('requestForm', 'ContactRequests');
   wireSmtpSubmit('expertForm', 'technician');
