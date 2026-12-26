@@ -22,6 +22,7 @@ const { sendBulkEmail, getTransporter } = require('../lib/mailer');
 const { getCurrentCampaign, isSendDay } = require('../lib/campaigns');
 const { fetchReport, logEmailSent, buildReportEmailHtml } = require('../lib/report');
 const { composeCampaign } = require('../lib/digest');
+const { holidayOn, lagosToday } = require('../lib/holidays');
 
 const REPORT_WINDOW_DAYS = 14;
 
@@ -58,12 +59,37 @@ module.exports = async (req, res) => {
     return res.status(401).json({ ok: false, error: 'Unauthorized' });
   }
 
-  if (!isSendDay()) {
-    return res.status(200).json({ ok: true, skipped: true, reason: 'Not a scheduled send day.' });
-  }
-
   if (!SMTP_USER) {
     return res.status(500).json({ ok: false, error: 'SMTP is not configured on the server yet.' });
+  }
+
+  // Public-holiday greeting: on a holiday, every subscriber gets a short greeting with their own unsubscribe link.
+  // Runs once because this cron runs once a day. Independent of the bi-weekly campaign below.
+  const holiday = holidayOn(lagosToday());
+  let holidayResult = null;
+  if (holiday) {
+    const subs = await fetchSubscribers();
+    if (subs.ok && subs.subscribers.length > 0) {
+      const html = `
+      <div style="font-family:Arial,sans-serif; max-width:560px; margin:0 auto; padding:24px; color:#171A21; line-height:1.6;">
+        ${holiday.body.replace(/\n/g, '<br>')}
+        <p style="margin-top:28px; font-size:11.5px; color:#999;">
+          FixIT Abuja &middot; JustServicesPro Management and Consulting Ltd &middot; Abuja, FCT<br>
+          <a href="{{unsubscribe_url}}" style="color:#999;">Unsubscribe</a>
+        </p>
+      </div>`;
+      try {
+        holidayResult = await sendBulkEmail(subs.subscribers, holiday.title, html, SMTP_USER);
+        await logCampaignSend(`holiday-${holiday.id}-${lagosToday().slice(0, 4)}`, holidayResult.sent, `auto sent:${holidayResult.sent} failed:${holidayResult.failed}`);
+      } catch (err) {
+        console.error('holiday greeting error:', err);
+        holidayResult = { error: 'Holiday greeting failed.' };
+      }
+    }
+  }
+
+  if (!isSendDay()) {
+    return res.status(200).json({ ok: true, skipped: !holiday, holiday: holiday ? holiday.id : null, holidayResult, reason: holiday ? 'Holiday greeting handled; not a campaign day.' : 'Not a scheduled send day.' });
   }
 
   const campaign = getCurrentCampaign();
